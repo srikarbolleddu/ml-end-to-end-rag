@@ -35,7 +35,7 @@ Skip this section entirely if you already did it for another app built from thes
    cd infra && terraform init -backend-config=backend.hcl
    terraform apply -target=aws_ecr_repository.app -var-file=environments/dev.tfvars
    cd ..
-   aws ecr get-login-password | docker login --username AWS --password-stdin <account-id>.dkr.ecr.us-east-2.amazonaws.com
+   aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin <account-id>.dkr.ecr.us-east-2.amazonaws.com
    # Tag must equal image_tag in dev.tfvars ("bootstrap"); tags are immutable.
    # --provenance=false: Lambda rejects the OCI image index a provenance attestation creates.
    docker build --provenance=false --platform linux/amd64 -f Dockerfile.lambda -t <ecr-repo-url>:bootstrap .
@@ -54,7 +54,7 @@ Skip this section entirely if you already did it for another app built from thes
 - **Throttling:** API Gateway stage limits (`throttle_rate_per_second`, `throttle_burst`) apply across all callers. The app adds a body-size cap and a per-client rate limit.
 - **CORS:** restricted to `cors_allowed_origins` (the portfolio + GitHub Pages). This is a browser courtesy, not access control.
 - **Runtime role:** CloudWatch Logs, `ssm:GetParameter` on the one Groq key parameter, and
-  Get/Put/Delete on `docs/*` plus List on the `docs/` prefix of its own bucket. Nothing else.
+  Get/Put/Delete on `docs/*` plus List on its own bucket (needed so a missing key is a 404, not a 403). Nothing else.
 - **Uploads:** private bucket, public access blocked, SSE-S3, TLS-only bucket policy. The app
   refuses documents older than an hour, the 15-minute sweep deletes them, and a 1-day lifecycle
   rule is the backstop. Document ids are random UUIDv4s.

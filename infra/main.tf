@@ -169,11 +169,13 @@ resource "aws_iam_role_policy" "lambda_docs" {
         Resource = "${aws_s3_bucket.docs.arn}/docs/*"
       },
       {
-        Sid       = "ListDocs"
-        Effect    = "Allow"
-        Action    = "s3:ListBucket"
-        Resource  = aws_s3_bucket.docs.arn
-        Condition = { StringLike = { "s3:prefix" = ["docs/", "docs/*"] } }
+        # Unconditional on purpose: without ListBucket, S3 answers GetObject on a missing key with
+        # 403 instead of 404, and the app relies on 404 for cache misses and expired documents.
+        # The bucket holds nothing but docs/.
+        Sid      = "ListDocs"
+        Effect   = "Allow"
+        Action   = "s3:ListBucket"
+        Resource = aws_s3_bucket.docs.arn
       },
     ]
   })
