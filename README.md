@@ -20,8 +20,43 @@ The techniques follow Superteams' article
 ## Results
 
 <!-- RESULTS:START (generated from reports/metrics.json by training/report.py) -->
-Run `uv run python training/benchmark.py` (needs a Groq key) and
-`uv run python training/report.py` to fill this section.
+**Every RAG type, default options** (recursive chunking, bge-small, NumPy, k=4), 40 hand-written questions across the three samples:
+
+| RAG type | Hit rate @4 | MRR | Context precision | Faithfulness | Correctness | Retrieval p50 | LLM calls / question |
+|---|---|---|---|---|---|---|---|
+| Parent document | 75% | 0.62 | 19% | – | – | 8 ms | 0.0 |
+| Sentence window | 70% | 0.61 | 25% | – | – | 7 ms | 0.0 |
+| Two-stage rerank | 70% | 0.58 | 18% | – | – | 565 ms | 0.0 |
+| Naive | 75% | 0.56 | 19% | – | – | 8 ms | 0.0 |
+| Hybrid (BM25 + vectors) | 57% | 0.43 | 14% | – | – | 7 ms | 0.0 |
+
+LLM-based types and answer quality are not in this run yet (it was made without a Groq key); they appear after `training/benchmark.py` runs with one.
+
+**Chunking** (hit rate @4 / MRR):
+
+| Chunking | Naive | Hybrid (BM25 + vectors) | Two-stage rerank | Sentence window | Parent document |
+|---|---|---|---|---|---|
+| fixed | 70% / 0.61 | 68% / 0.48 | 72% / 0.59 | 70% / 0.61 | 75% / 0.62 |
+| recursive | 75% / 0.56 | 57% / 0.43 | 70% / 0.58 | 70% / 0.61 | 75% / 0.62 |
+| sentence | 70% / 0.54 | 65% / 0.46 | 75% / 0.56 | 70% / 0.61 | 75% / 0.62 |
+
+**Embedding model** (hit rate @4 / MRR):
+
+| RAG type | bge-small-en-v1.5 | all-MiniLM-L6-v2 |
+|---|---|---|
+| Naive | 75% / 0.56 | 72% / 0.57 |
+| Hybrid (BM25 + vectors) | 57% / 0.43 | 68% / 0.44 |
+| Two-stage rerank | 70% / 0.58 | 78% / 0.62 |
+
+**Vector database** (naive search, same vectors and questions):
+
+| Database | Index build (mean) | Query p50 | Query p95 | Hit rate @4 |
+|---|---|---|---|---|
+| NumPy (exact, matrix product) | 0 ms | 0.15 ms | 0.94 ms | 75% |
+| FAISS (IndexFlatIP) | 145 ms | 7.61 ms | 39.22 ms | 75% |
+| USearch (HNSW graph) | 40 ms | 0.24 ms | 0.51 ms | 75% |
+| LanceDB (Lance tables in /tmp) | 1041 ms | 4.86 ms | 6.64 ms | 75% |
+| Qdrant (local mode) | 359 ms | 0.77 ms | 3.49 ms | 75% |
 <!-- RESULTS:END -->
 
 All numbers come from [`reports/metrics.json`](reports/metrics.json), which

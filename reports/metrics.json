@@ -1,0 +1,1772 @@
+{
+ "vector_dbs": [
+  {
+   "db": "numpy",
+   "label": "NumPy (exact, matrix product)",
+   "build_ms_mean": 0.1,
+   "query_ms_p50": 0.146,
+   "query_ms_p95": 0.939,
+   "hit_rate": 0.75
+  },
+  {
+   "db": "faiss",
+   "label": "FAISS (IndexFlatIP)",
+   "build_ms_mean": 144.8,
+   "query_ms_p50": 7.613,
+   "query_ms_p95": 39.223,
+   "hit_rate": 0.75
+  },
+  {
+   "db": "usearch",
+   "label": "USearch (HNSW graph)",
+   "build_ms_mean": 39.7,
+   "query_ms_p50": 0.238,
+   "query_ms_p95": 0.511,
+   "hit_rate": 0.75
+  },
+  {
+   "db": "lancedb",
+   "label": "LanceDB (Lance tables in /tmp)",
+   "build_ms_mean": 1040.9,
+   "query_ms_p50": 4.863,
+   "query_ms_p95": 6.639,
+   "hit_rate": 0.75
+  },
+  {
+   "db": "qdrant",
+   "label": "Qdrant (local mode)",
+   "build_ms_mean": 358.8,
+   "query_ms_p50": 0.772,
+   "query_ms_p95": 3.488,
+   "hit_rate": 0.75
+  }
+ ],
+ "complete": false,
+ "llm_runs": false,
+ "models": {
+  "answers": "openai/gpt-oss-20b",
+  "utility_and_judge": "llama-3.1-8b-instant"
+ },
+ "documents": [
+  {
+   "slug": "us-constitution",
+   "title": "The U.S. Constitution",
+   "source": "https://www.gutenberg.org/ebooks/5",
+   "licence": "Public domain (U.S. founding document; Project Gutenberg eBook #5)",
+   "kind": "legal text with articles and amendments",
+   "questions": 14
+  },
+  {
+   "slug": "nist-ai-rmf",
+   "title": "NIST AI Risk Management Framework 1.0",
+   "source": "https://doi.org/10.6028/NIST.AI.100-1",
+   "licence": "Public domain (work of the U.S. federal government, NIST AI 100-1)",
+   "kind": "48-page technical PDF",
+   "questions": 14
+  },
+  {
+   "slug": "alice-in-wonderland",
+   "title": "Alice's Adventures in Wonderland, chapters I-VI",
+   "source": "https://www.gutenberg.org/ebooks/11",
+   "licence": "Public domain (Lewis Carroll, 1865; Project Gutenberg eBook #11)",
+   "kind": "narrative fiction",
+   "questions": 12
+  }
+ ],
+ "results": [
+  {
+   "experiment": "rag_types",
+   "config": {
+    "rag_type": "naive",
+    "db": "numpy",
+    "chunking": "recursive",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.75,
+    "mrr": 0.5583,
+    "context_precision": 0.1875,
+    "context_recall": 0.75,
+    "context_chars": 3014.65,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 7.5,
+    "retrieval_ms_p95": 11.1,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.619,
+     "context_precision": 0.1964,
+     "context_recall": 0.7857,
+     "context_chars": 2936.7143,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 9.3,
+     "retrieval_ms_p95": 12.0,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Who gets to declare war?",
+      "Which chamber can start an impeachment?",
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.6786,
+     "context_precision": 0.1964,
+     "context_recall": 0.7857,
+     "context_chars": 3129.7857,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 6.1,
+     "retrieval_ms_p95": 7.6,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Which function is supposed to run through all the others?",
+      "What should happen when an AI system gets retired?",
+      "What happens with the risks marked high priority?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.6667,
+     "mrr": 0.3472,
+     "context_precision": 0.1667,
+     "context_recall": 0.6667,
+     "context_chars": 2971.25,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 7.5,
+     "retrieval_ms_p95": 8.3,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Who is Dinah?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "rag_types",
+   "config": {
+    "rag_type": "hybrid",
+    "db": "numpy",
+    "chunking": "recursive",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.575,
+    "mrr": 0.4271,
+    "context_precision": 0.1437,
+    "context_recall": 0.575,
+    "context_chars": 3069.75,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 7.0,
+    "retrieval_ms_p95": 14.2,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.6429,
+     "mrr": 0.5357,
+     "context_precision": 0.1607,
+     "context_recall": 0.6429,
+     "context_chars": 3001.3571,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 8.9,
+     "retrieval_ms_p95": 16.5,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "How old do you have to be to run for President?",
+      "Who gets to declare war?",
+      "What can get a president kicked out of office?",
+      "Which chamber can start an impeachment?",
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.5714,
+     "mrr": 0.4464,
+     "context_precision": 0.1429,
+     "context_recall": 0.5714,
+     "context_chars": 3236.9286,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 7.0,
+     "retrieval_ms_p95": 10.4,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "What's the difference between explaining a model and interpreting it?",
+      "Which function is supposed to run through all the others?",
+      "How is being resilient different from being secure?",
+      "What do they mean by leftover risk?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.2778,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 2954.5,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 6.0,
+     "retrieval_ms_p95": 9.9,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What did Alice grab off a shelf while she was falling?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "Who did the White Rabbit think Alice was?",
+      "What did the Rabbit order Alice to go and get?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "rag_types",
+   "config": {
+    "rag_type": "rerank",
+    "db": "numpy",
+    "chunking": "recursive",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.7,
+    "mrr": 0.5771,
+    "context_precision": 0.175,
+    "context_recall": 0.7,
+    "context_chars": 3024.3,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 564.8,
+    "retrieval_ms_p95": 839.7,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.6845,
+     "context_precision": 0.1964,
+     "context_recall": 0.7857,
+     "context_chars": 2964.2857,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 453.8,
+     "retrieval_ms_p95": 608.9,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Can the government ever lock people up without letting them challenge it in court?",
+      "Who gets to declare war?",
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.6667,
+     "context_precision": 0.1964,
+     "context_recall": 0.7857,
+     "context_chars": 3156.5714,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 568.9,
+     "retrieval_ms_p95": 929.3,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Which function is supposed to run through all the others?",
+      "What should happen when an AI system gets retired?",
+      "How does the framework define privacy?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.3472,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 2940.0,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 685.2,
+     "retrieval_ms_p95": 834.5,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What was the caterpillar doing when Alice found it?",
+      "Who did the White Rabbit think Alice was?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "rag_types",
+   "config": {
+    "rag_type": "sentence_window",
+    "db": "numpy",
+    "chunking": "recursive",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.7,
+    "mrr": 0.6083,
+    "context_precision": 0.2521,
+    "context_recall": 0.7,
+    "context_chars": 2918.425,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 7.4,
+    "retrieval_ms_p95": 5945.1,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.9286,
+     "mrr": 0.8214,
+     "context_precision": 0.3095,
+     "context_recall": 0.9286,
+     "context_chars": 3365.2857,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 7.3,
+     "retrieval_ms_p95": 1950.8,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.7024,
+     "context_precision": 0.3214,
+     "context_recall": 0.7857,
+     "context_chars": 2510.3571,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 7.7,
+     "retrieval_ms_p95": 7123.5,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "Which function is supposed to run through all the others?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.3333,
+     "mrr": 0.25,
+     "context_precision": 0.1042,
+     "context_recall": 0.3333,
+     "context_chars": 2873.1667,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 7.2,
+     "retrieval_ms_p95": 6047.2,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "What did Alice grab off a shelf while she was falling?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What was the caterpillar doing when Alice found it?",
+      "What did the Rabbit order Alice to go and get?",
+      "Why was the White Rabbit so worried about being late?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "rag_types",
+   "config": {
+    "rag_type": "parent_document",
+    "db": "numpy",
+    "chunking": "recursive",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.75,
+    "mrr": 0.6229,
+    "context_precision": 0.1875,
+    "context_recall": 0.75,
+    "context_chars": 4071.775,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 8.0,
+    "retrieval_ms_p95": 2407.3,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.9286,
+     "mrr": 0.7857,
+     "context_precision": 0.2321,
+     "context_recall": 0.9286,
+     "context_chars": 4819.5,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 6.3,
+     "retrieval_ms_p95": 750.6,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Who gets to declare war?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.7321,
+     "context_precision": 0.1964,
+     "context_recall": 0.7857,
+     "context_chars": 3697.0714,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 9.9,
+     "retrieval_ms_p95": 3853.5,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "Should a company aim for zero risk?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.3055,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 3636.5833,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 7.8,
+     "retrieval_ms_p95": 3478.7,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What did the Rabbit order Alice to go and get?",
+      "Why was the White Rabbit so worried about being late?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "chunking",
+   "config": {
+    "rag_type": "naive",
+    "db": "numpy",
+    "chunking": "fixed",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.7,
+    "mrr": 0.6146,
+    "context_precision": 0.2125,
+    "context_recall": 0.7086,
+    "context_chars": 3178.075,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 7.7,
+    "retrieval_ms_p95": 10.1,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.7143,
+     "mrr": 0.6429,
+     "context_precision": 0.25,
+     "context_recall": 0.7445,
+     "context_chars": 3183.2857,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 7.3,
+     "retrieval_ms_p95": 9.0,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Can the government ever lock people up without letting them challenge it in court?",
+      "Who gets to declare war?",
+      "What can get a president kicked out of office?",
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.8571,
+     "mrr": 0.8214,
+     "context_precision": 0.25,
+     "context_recall": 0.8515,
+     "context_chars": 3170.0,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 8.1,
+     "retrieval_ms_p95": 30.1,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Which function is supposed to run through all the others?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.3403,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 3181.4167,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 8.1,
+     "retrieval_ms_p95": 9.5,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "Who did the White Rabbit think Alice was?",
+      "What did the Rabbit order Alice to go and get?",
+      "Why was the White Rabbit so worried about being late?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "chunking",
+   "config": {
+    "rag_type": "hybrid",
+    "db": "numpy",
+    "chunking": "fixed",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.675,
+    "mrr": 0.4833,
+    "context_precision": 0.2,
+    "context_recall": 0.673,
+    "context_chars": 3176.875,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 9.0,
+    "retrieval_ms_p95": 13.5,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.7143,
+     "mrr": 0.5774,
+     "context_precision": 0.2321,
+     "context_recall": 0.7143,
+     "context_chars": 3183.8571,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 8.4,
+     "retrieval_ms_p95": 11.3,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Can the government ever lock people up without letting them challenge it in court?",
+      "Who gets to declare war?",
+      "What can get a president kicked out of office?",
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7143,
+     "mrr": 0.5357,
+     "context_precision": 0.1964,
+     "context_recall": 0.7087,
+     "context_chars": 3165.3571,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 8.4,
+     "retrieval_ms_p95": 16.3,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "What's the difference between explaining a model and interpreting it?",
+      "Which function is supposed to run through all the others?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5833,
+     "mrr": 0.3125,
+     "context_precision": 0.1667,
+     "context_recall": 0.5833,
+     "context_chars": 3182.1667,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 9.9,
+     "retrieval_ms_p95": 16.2,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "Who did the White Rabbit think Alice was?",
+      "What did the Rabbit order Alice to go and get?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "chunking",
+   "config": {
+    "rag_type": "rerank",
+    "db": "numpy",
+    "chunking": "fixed",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.725,
+    "mrr": 0.5854,
+    "context_precision": 0.2313,
+    "context_recall": 0.723,
+    "context_chars": 3177.425,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 743.0,
+    "retrieval_ms_p95": 1152.1,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.8571,
+     "mrr": 0.6845,
+     "context_precision": 0.2857,
+     "context_recall": 0.8571,
+     "context_chars": 3184.2143,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 765.0,
+     "retrieval_ms_p95": 1086.4,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Can the government ever lock people up without letting them challenge it in court?",
+      "Who gets to declare war?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.6786,
+     "context_precision": 0.25,
+     "context_recall": 0.7801,
+     "context_chars": 3166.2857,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 505.5,
+     "retrieval_ms_p95": 740.6,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "Which function is supposed to run through all the others?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.3611,
+     "context_precision": 0.1458,
+     "context_recall": 0.5,
+     "context_chars": 3182.5,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 862.7,
+     "retrieval_ms_p95": 1343.6,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "Who did the White Rabbit think Alice was?",
+      "Why was the White Rabbit so worried about being late?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "chunking",
+   "config": {
+    "rag_type": "sentence_window",
+    "db": "numpy",
+    "chunking": "fixed",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.7,
+    "mrr": 0.6083,
+    "context_precision": 0.2521,
+    "context_recall": 0.7,
+    "context_chars": 2918.425,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 10.8,
+    "retrieval_ms_p95": 23.1,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.9286,
+     "mrr": 0.8214,
+     "context_precision": 0.3095,
+     "context_recall": 0.9286,
+     "context_chars": 3365.2857,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 10.1,
+     "retrieval_ms_p95": 18.2,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.7024,
+     "context_precision": 0.3214,
+     "context_recall": 0.7857,
+     "context_chars": 2510.3571,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 12.7,
+     "retrieval_ms_p95": 23.5,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "Which function is supposed to run through all the others?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.3333,
+     "mrr": 0.25,
+     "context_precision": 0.1042,
+     "context_recall": 0.3333,
+     "context_chars": 2873.1667,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 10.9,
+     "retrieval_ms_p95": 17.9,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "What did Alice grab off a shelf while she was falling?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What was the caterpillar doing when Alice found it?",
+      "What did the Rabbit order Alice to go and get?",
+      "Why was the White Rabbit so worried about being late?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "chunking",
+   "config": {
+    "rag_type": "parent_document",
+    "db": "numpy",
+    "chunking": "fixed",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.75,
+    "mrr": 0.6229,
+    "context_precision": 0.1875,
+    "context_recall": 0.75,
+    "context_chars": 4071.775,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 14.7,
+    "retrieval_ms_p95": 35.7,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.9286,
+     "mrr": 0.7857,
+     "context_precision": 0.2321,
+     "context_recall": 0.9286,
+     "context_chars": 4819.5,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 9.2,
+     "retrieval_ms_p95": 15.9,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Who gets to declare war?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.7321,
+     "context_precision": 0.1964,
+     "context_recall": 0.7857,
+     "context_chars": 3697.0714,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 17.5,
+     "retrieval_ms_p95": 40.6,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "Should a company aim for zero risk?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.3055,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 3636.5833,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 14.8,
+     "retrieval_ms_p95": 34.8,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What did the Rabbit order Alice to go and get?",
+      "Why was the White Rabbit so worried about being late?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "chunking",
+   "config": {
+    "rag_type": "naive",
+    "db": "numpy",
+    "chunking": "sentence",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.7,
+    "mrr": 0.5417,
+    "context_precision": 0.175,
+    "context_recall": 0.7,
+    "context_chars": 1520.475,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 16.2,
+    "retrieval_ms_p95": 414.7,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.9286,
+     "mrr": 0.7024,
+     "context_precision": 0.2321,
+     "context_recall": 0.9286,
+     "context_chars": 1535.7857,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 16.5,
+     "retrieval_ms_p95": 35.6,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Who gets to declare war?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7143,
+     "mrr": 0.6429,
+     "context_precision": 0.1786,
+     "context_recall": 0.7143,
+     "context_chars": 1526.7143,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 12.3,
+     "retrieval_ms_p95": 14.9,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "Which function is supposed to run through all the others?",
+      "Should a company aim for zero risk?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.4167,
+     "mrr": 0.2361,
+     "context_precision": 0.1042,
+     "context_recall": 0.4167,
+     "context_chars": 1495.3333,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 180.8,
+     "retrieval_ms_p95": 472.5,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What was the caterpillar doing when Alice found it?",
+      "What did the Rabbit order Alice to go and get?",
+      "Why was the White Rabbit so worried about being late?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "chunking",
+   "config": {
+    "rag_type": "hybrid",
+    "db": "numpy",
+    "chunking": "sentence",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.65,
+    "mrr": 0.4604,
+    "context_precision": 0.1625,
+    "context_recall": 0.65,
+    "context_chars": 1499.375,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 35.1,
+    "retrieval_ms_p95": 384.4,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.8571,
+     "mrr": 0.6667,
+     "context_precision": 0.2143,
+     "context_recall": 0.8571,
+     "context_chars": 1509.9286,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 77.4,
+     "retrieval_ms_p95": 518.2,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Can the government ever lock people up without letting them challenge it in court?",
+      "Who gets to declare war?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.5714,
+     "mrr": 0.4762,
+     "context_precision": 0.1429,
+     "context_recall": 0.5714,
+     "context_chars": 1521.9286,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 22.8,
+     "retrieval_ms_p95": 1165.7,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "What's the difference between explaining a model and interpreting it?",
+      "Which function is supposed to run through all the others?",
+      "How is being resilient different from being secure?",
+      "Should a company aim for zero risk?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.2014,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 1460.75,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 19.6,
+     "retrieval_ms_p95": 45.0,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What was the caterpillar doing when Alice found it?",
+      "Who did the White Rabbit think Alice was?",
+      "What did the Rabbit order Alice to go and get?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "chunking",
+   "config": {
+    "rag_type": "rerank",
+    "db": "numpy",
+    "chunking": "sentence",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.75,
+    "mrr": 0.5646,
+    "context_precision": 0.1875,
+    "context_recall": 0.75,
+    "context_chars": 1455.225,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 1031.3,
+    "retrieval_ms_p95": 3134.7,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.8571,
+     "mrr": 0.619,
+     "context_precision": 0.2143,
+     "context_recall": 0.8571,
+     "context_chars": 1463.2857,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 907.8,
+     "retrieval_ms_p95": 1466.0,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Can the government ever lock people up without letting them challenge it in court?",
+      "Who gets to declare war?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.8571,
+     "mrr": 0.6845,
+     "context_precision": 0.2143,
+     "context_recall": 0.8571,
+     "context_chars": 1402.7143,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 983.8,
+     "retrieval_ms_p95": 3770.5,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Which function is supposed to run through all the others?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.3611,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 1507.0833,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 1524.6,
+     "retrieval_ms_p95": 3191.3,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What was the caterpillar doing when Alice found it?",
+      "Who did the White Rabbit think Alice was?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "chunking",
+   "config": {
+    "rag_type": "sentence_window",
+    "db": "numpy",
+    "chunking": "sentence",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.7,
+    "mrr": 0.6083,
+    "context_precision": 0.2521,
+    "context_recall": 0.7,
+    "context_chars": 2918.425,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 41.5,
+    "retrieval_ms_p95": 184.2,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.9286,
+     "mrr": 0.8214,
+     "context_precision": 0.3095,
+     "context_recall": 0.9286,
+     "context_chars": 3365.2857,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 45.9,
+     "retrieval_ms_p95": 206.2,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.7024,
+     "context_precision": 0.3214,
+     "context_recall": 0.7857,
+     "context_chars": 2510.3571,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 55.8,
+     "retrieval_ms_p95": 156.3,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "Which function is supposed to run through all the others?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.3333,
+     "mrr": 0.25,
+     "context_precision": 0.1042,
+     "context_recall": 0.3333,
+     "context_chars": 2873.1667,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 29.0,
+     "retrieval_ms_p95": 72.9,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "What did Alice grab off a shelf while she was falling?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What was the caterpillar doing when Alice found it?",
+      "What did the Rabbit order Alice to go and get?",
+      "Why was the White Rabbit so worried about being late?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "chunking",
+   "config": {
+    "rag_type": "parent_document",
+    "db": "numpy",
+    "chunking": "sentence",
+    "embedder": "bge-small",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.75,
+    "mrr": 0.6229,
+    "context_precision": 0.1875,
+    "context_recall": 0.75,
+    "context_chars": 4071.775,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 28.1,
+    "retrieval_ms_p95": 105.5,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.9286,
+     "mrr": 0.7857,
+     "context_precision": 0.2321,
+     "context_recall": 0.9286,
+     "context_chars": 4819.5,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 23.6,
+     "retrieval_ms_p95": 98.3,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Who gets to declare war?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.7321,
+     "context_precision": 0.1964,
+     "context_recall": 0.7857,
+     "context_chars": 3697.0714,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 33.4,
+     "retrieval_ms_p95": 134.4,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "Should a company aim for zero risk?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.3055,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 3636.5833,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 27.6,
+     "retrieval_ms_p95": 60.1,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What did the Rabbit order Alice to go and get?",
+      "Why was the White Rabbit so worried about being late?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "embedders",
+   "config": {
+    "rag_type": "naive",
+    "db": "numpy",
+    "chunking": "recursive",
+    "embedder": "minilm",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.725,
+    "mrr": 0.5708,
+    "context_precision": 0.1812,
+    "context_recall": 0.725,
+    "context_chars": 2958.85,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 16.3,
+    "retrieval_ms_p95": 51.6,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.8571,
+     "mrr": 0.7381,
+     "context_precision": 0.2143,
+     "context_recall": 0.8571,
+     "context_chars": 2944.9286,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 11.2,
+     "retrieval_ms_p95": 23.3,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Can the government ever lock people up without letting them challenge it in court?",
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.7857,
+     "mrr": 0.6786,
+     "context_precision": 0.1964,
+     "context_recall": 0.7857,
+     "context_chars": 3136.8571,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 19.4,
+     "retrieval_ms_p95": 48.3,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Which function is supposed to run through all the others?",
+      "What should happen when an AI system gets retired?",
+      "What happens with the risks marked high priority?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.25,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 2767.4167,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 20.6,
+     "retrieval_ms_p95": 63.8,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "What did Alice grab off a shelf while she was falling?",
+      "Who is Dinah?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "Which grand-sounding words did Alice use without knowing what they meant?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "embedders",
+   "config": {
+    "rag_type": "hybrid",
+    "db": "numpy",
+    "chunking": "recursive",
+    "embedder": "minilm",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.675,
+    "mrr": 0.4375,
+    "context_precision": 0.1688,
+    "context_recall": 0.675,
+    "context_chars": 3044.9,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 8.8,
+    "retrieval_ms_p95": 48.9,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.8571,
+     "mrr": 0.6012,
+     "context_precision": 0.2143,
+     "context_recall": 0.8571,
+     "context_chars": 3038.5,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 8.6,
+     "retrieval_ms_p95": 36.5,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What can get a president kicked out of office?",
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.6429,
+     "mrr": 0.3869,
+     "context_precision": 0.1607,
+     "context_recall": 0.6429,
+     "context_chars": 3201.4286,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 8.3,
+     "retrieval_ms_p95": 54.8,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Do companies have to follow this framework by law?",
+      "What's the difference between explaining a model and interpreting it?",
+      "How is being resilient different from being secure?",
+      "What do they mean by leftover risk?",
+      "What should happen when an AI system gets retired?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.3055,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 2869.75,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 10.8,
+     "retrieval_ms_p95": 27.9,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "What did Alice grab off a shelf while she was falling?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "Who did the White Rabbit think Alice was?",
+      "What did the Rabbit order Alice to go and get?"
+     ]
+    }
+   }
+  },
+  {
+   "experiment": "embedders",
+   "config": {
+    "rag_type": "rerank",
+    "db": "numpy",
+    "chunking": "recursive",
+    "embedder": "minilm",
+    "k": 4,
+    "synthesis": "stuff"
+   },
+   "generate": false,
+   "overall": {
+    "questions": 40,
+    "hit_rate": 0.775,
+    "mrr": 0.6167,
+    "context_precision": 0.1938,
+    "context_recall": 0.775,
+    "context_chars": 3018.5,
+    "faithfulness": null,
+    "relevance": null,
+    "correctness": null,
+    "retrieval_ms_p50": 1745.4,
+    "retrieval_ms_p95": 4468.1,
+    "llm_calls_per_question": 0.0,
+    "llm_tokens_per_question": 0.0
+   },
+   "by_document": {
+    "us-constitution": {
+     "questions": 14,
+     "hit_rate": 0.9286,
+     "mrr": 0.7738,
+     "context_precision": 0.2321,
+     "context_recall": 0.9286,
+     "context_chars": 3008.0,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 1515.9,
+     "retrieval_ms_p95": 2446.6,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "Does one state have to respect another state's court rulings and records?"
+     ]
+    },
+    "nist-ai-rmf": {
+     "questions": 14,
+     "hit_rate": 0.8571,
+     "mrr": 0.6905,
+     "context_precision": 0.2143,
+     "context_recall": 0.8571,
+     "context_chars": 3177.2143,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 1592.8,
+     "retrieval_ms_p95": 3851.9,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What should happen when an AI system gets retired?",
+      "How does the framework define privacy?"
+     ]
+    },
+    "alice-in-wonderland": {
+     "questions": 12,
+     "hit_rate": 0.5,
+     "mrr": 0.3472,
+     "context_precision": 0.125,
+     "context_recall": 0.5,
+     "context_chars": 2845.5833,
+     "faithfulness": null,
+     "relevance": null,
+     "correctness": null,
+     "retrieval_ms_p50": 2396.1,
+     "retrieval_ms_p95": 5763.7,
+     "llm_calls_per_question": 0.0,
+     "llm_tokens_per_question": 0.0,
+     "misses": [
+      "What made the White Rabbit so strange that Alice chased it?",
+      "What did Alice grab off a shelf while she was falling?",
+      "How big did Alice get after the cake?",
+      "What prize did Alice get after the race?",
+      "What was the caterpillar doing when Alice found it?",
+      "Who did the White Rabbit think Alice was?"
+     ]
+    }
+   }
+  }
+ ],
+ "summary": {
+  "by_rag_type": {
+   "naive": {
+    "hit_rate": 0.75,
+    "mrr": 0.5583,
+    "context_precision": 0.1875,
+    "context_chars": 3014.65,
+    "retrieval_ms_p50": 7.5,
+    "llm_calls_per_question": 0.0
+   },
+   "hybrid": {
+    "hit_rate": 0.575,
+    "mrr": 0.4271,
+    "context_precision": 0.1437,
+    "context_chars": 3069.75,
+    "retrieval_ms_p50": 7.0,
+    "llm_calls_per_question": 0.0
+   },
+   "rerank": {
+    "hit_rate": 0.7,
+    "mrr": 0.5771,
+    "context_precision": 0.175,
+    "context_chars": 3024.3,
+    "retrieval_ms_p50": 564.8,
+    "llm_calls_per_question": 0.0
+   },
+   "sentence_window": {
+    "hit_rate": 0.7,
+    "mrr": 0.6083,
+    "context_precision": 0.2521,
+    "context_chars": 2918.425,
+    "retrieval_ms_p50": 7.4,
+    "llm_calls_per_question": 0.0
+   },
+   "parent_document": {
+    "hit_rate": 0.75,
+    "mrr": 0.6229,
+    "context_precision": 0.1875,
+    "context_chars": 4071.775,
+    "retrieval_ms_p50": 8.0,
+    "llm_calls_per_question": 0.0
+   }
+  }
+ }
+}
