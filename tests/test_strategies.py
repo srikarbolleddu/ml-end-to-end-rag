@@ -105,3 +105,23 @@ def test_synthesis_strategies(corpus, strategy):
     }
     assert trace.llm_calls == expected[strategy]
     assert synthesis.answer(QUESTION, [], strategy, FakeLLM(), Trace()) == synthesis.NO_ANSWER
+
+
+def test_hypothetical_questions_fuse_questions_with_chunk_text(doc):
+    c = Corpus(doc, "recursive", get_embedder("bge-small"), "numpy", MemoryCache())
+    hits = strategies.retrieve(c, "hypothetical_questions", QUESTION, 3, FakeLLM(), Trace())
+    index = c.question_index(FakeLLM(), Trace())
+    assert index is not None
+    # Several question units per chunk, all pointing back at real chunks.
+    assert len(index.units) > len(c.chunks)
+    assert {u.parent_id for u in index.units} <= {ch.id for ch in c.chunks}
+    # Results are chunks (not question units), without duplicates.
+    ids = [h.chunk.id for h in hits]
+    assert len(ids) == len(set(ids)) and all(h.chunk in c.chunks for h in hits)
+
+
+def test_hypothetical_questions_without_llm_is_plain_search(doc):
+    c = Corpus(doc, "recursive", get_embedder("bge-small"), "numpy", MemoryCache())
+    hits = strategies.retrieve(c, "hypothetical_questions", QUESTION, 3, DeadLLM(), Trace())
+    naive = strategies.retrieve(c, "naive", QUESTION, 3, DeadLLM(), Trace())
+    assert [h.chunk.id for h in hits] == [h.chunk.id for h in naive]

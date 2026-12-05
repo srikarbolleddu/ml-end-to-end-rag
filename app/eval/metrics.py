@@ -133,6 +133,7 @@ def judge(
                 f"REFERENCE: {reference or '(none: score correctness as null)'}",
                 trace,
                 150,
+                role="judge",
             )
         data = parse_json(reply)
     except (LLMUnavailableError, ValueError):

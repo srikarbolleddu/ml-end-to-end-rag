@@ -19,7 +19,7 @@ import numpy as np
 
 from app.llm import LLM, LLMUnavailableError, parse_json
 from app.rag import chunking
-from app.rag.corpus import Corpus, tokenize
+from app.rag.corpus import QUESTIONS_PER_CHUNK, Corpus, tokenize
 from app.rag.models import get_reranker
 from app.rag.stores import Filter
 from app.rag.types import Chunk, Hit, Trace
@@ -64,8 +64,8 @@ RAG_TYPES: dict[str, RagType] = {
         RagType(
             "hypothetical_questions",
             "Hypothetical questions",
-            "Each chunk is indexed by an LLM-written question it answers; "
-            "match question to question.",
+            "Each chunk is also indexed by 3 LLM-written questions it answers; question matches "
+            "and plain chunk matches are fused.",
             True,
         ),
         RagType(
@@ -195,14 +195,19 @@ def hybrid(corpus: Corpus, question: str, k: int, llm: LLM, trace: Trace) -> lis
     vector_hits = dense(corpus, question, CANDIDATES, trace)
     keyword_hits = keyword(corpus, question, CANDIDATES, trace)
     with trace.step("reciprocal rank fusion"):
-        fused: dict[int, float] = {}
-        chunks: dict[int, Chunk] = {}
-        for ranking in (vector_hits, keyword_hits):
-            for rank, hit in enumerate(ranking):
-                fused[hit.chunk.id] = fused.get(hit.chunk.id, 0.0) + 1.0 / (RRF_K + rank + 1)
-                chunks[hit.chunk.id] = hit.chunk
-        best = sorted(fused, key=lambda i: -fused[i])[:k]
-        return [Hit(chunks[i], fused[i]) for i in best]
+        return fuse([vector_hits, keyword_hits], k)
+
+
+def fuse(rankings: list[list[Hit]], k: int) -> list[Hit]:
+    """Reciprocal rank fusion of several rankings of the same chunks."""
+    fused: dict[int, float] = {}
+    chunks: dict[int, Chunk] = {}
+    for ranking in rankings:
+        for rank, hit in enumerate(ranking):
+            fused[hit.chunk.id] = fused.get(hit.chunk.id, 0.0) + 1.0 / (RRF_K + rank + 1)
+            chunks[hit.chunk.id] = hit.chunk
+    best = sorted(fused, key=lambda i: -fused[i])[:k]
+    return [Hit(chunks[i], fused[i]) for i in best]
 
 
 def two_stage(corpus: Corpus, question: str, k: int, llm: LLM, trace: Trace) -> list[Hit]:  # noqa: ARG001
@@ -245,11 +250,22 @@ def hypothetical_questions(
     corpus: Corpus, question: str, k: int, llm: LLM, trace: Trace
 ) -> list[Hit]:
     index = corpus.question_index(llm, trace)
+    chunk_hits = dense(corpus, question, CANDIDATES, trace)
+    if index is None:
+        return chunk_hits[:k]
     with trace.step("embed question"):
         # Question-to-question matching is symmetric, so no query prefix on either side.
         vector = corpus.embedder.embed([question])[0]
-    with trace.step(f"search question index ({corpus.db})", f"top {k}"):
-        return [Hit(c, s) for c, s in index.search(vector, k)]
+    by_id = {c.id: c for c in corpus.chunks}
+    with trace.step(f"search question index ({corpus.db})", f"top {CANDIDATES} chunks"):
+        question_hits: list[Hit] = []
+        seen: set[int] = set()
+        for unit, score in index.search(vector, CANDIDATES * QUESTIONS_PER_CHUNK):
+            if unit.parent_id is not None and unit.parent_id not in seen:
+                seen.add(unit.parent_id)
+                question_hits.append(Hit(by_id[unit.parent_id], score))
+    with trace.step("reciprocal rank fusion"):
+        return fuse([question_hits[:CANDIDATES], chunk_hits], k)
 
 
 def sentence_window(corpus: Corpus, question: str, k: int, llm: LLM, trace: Trace) -> list[Hit]:  # noqa: ARG001

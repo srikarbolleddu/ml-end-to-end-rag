@@ -46,9 +46,13 @@ def test_success_counts_calls_and_tokens(monkeypatch):
     assert llm.GroqLLM().complete("system", "user", trace) == "hi"
     assert trace.llm_calls == 1 and trace.llm_tokens == 42
     assert llm.GUARD in sent["messages"][0]["content"]
-    assert sent["model"] == settings.GROQ_FAST_MODEL and "reasoning_effort" not in sent
+    assert sent["model"] == settings.GROQ_FAST_MODEL
+    # Only gpt-oss models take reasoning_effort.
+    assert ("reasoning_effort" in sent) == ("gpt-oss" in settings.GROQ_FAST_MODEL)
     llm.GroqLLM().complete("system", "user", trace, role="answer")
     assert sent["model"] == settings.GROQ_MODEL and sent["reasoning_effort"] == "low"
+    llm.GroqLLM().complete("system", "user", trace, role="judge")
+    assert sent["model"] == settings.GROQ_JUDGE_MODEL
 
 
 def test_rate_limit_carries_retry_after(monkeypatch):

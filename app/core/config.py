@@ -39,10 +39,12 @@ class Settings(BaseSettings):
     TESTSET_SIZE: int = 10
 
     # --- LLM on Groq. The key is read from this SSM SecureString parameter (see infra/README.md).
-    # Answers use the stronger model; query rewriting, indexing, test sets and the judge use the
-    # fast one, which has a much larger free-tier daily token allowance.
+    # Answers and the utility steps (query rewriting, indexing, test sets) use gpt-oss-20b; the
+    # judge uses a larger, separate model so answers aren't graded by the model that wrote them.
+    # (Groq retired the Llama 3.1 8B model the utility steps used before.)
     GROQ_MODEL: str = "openai/gpt-oss-20b"
-    GROQ_FAST_MODEL: str = "llama-3.1-8b-instant"
+    GROQ_FAST_MODEL: str = "openai/gpt-oss-20b"
+    GROQ_JUDGE_MODEL: str = "openai/gpt-oss-120b"
     # Local development only (from .env); in AWS the key comes from SSM.
     GROQ_API_KEY: SecretStr | None = None
     GROQ_API_KEY_PARAMETER: str = ""

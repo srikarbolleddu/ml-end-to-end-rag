@@ -32,7 +32,7 @@ from app import samples  # noqa: E402
 from app.core.config import settings  # noqa: E402
 from app.eval.metrics import locate, summarise  # noqa: E402
 from app.eval.runner import RagConfig, evaluate_one  # noqa: E402
-from app.llm import GroqLLM, LLMRateLimitedError, LLMUnavailableError  # noqa: E402
+from app.llm import GroqLLM, LLMRateLimitedError, LLMUnavailableError, model_for  # noqa: E402
 from app.rag import corpus as corpus_module  # noqa: E402
 from app.rag.chunking import CHUNKING  # noqa: E402
 from app.rag.corpus import Corpus  # noqa: E402
@@ -69,7 +69,7 @@ class CachedLLM:
     def complete(
         self, system: str, user: str, trace: Trace, max_tokens: int = 700, role: str = "utility"
     ) -> str:
-        model = settings.GROQ_MODEL if role == "answer" else settings.GROQ_FAST_MODEL
+        model = model_for(role)
         key = hashlib.sha256(json.dumps([model, system, user, max_tokens]).encode()).hexdigest()
         path = CACHE_DIR / f"{key}.json"
         if path.exists():
@@ -283,7 +283,11 @@ def main() -> int:
     report |= {
         "complete": complete,
         "llm_runs": not args.no_llm,
-        "models": {"answers": settings.GROQ_MODEL, "utility_and_judge": settings.GROQ_FAST_MODEL},
+        "models": {
+            "answers": settings.GROQ_MODEL,
+            "utility": settings.GROQ_FAST_MODEL,
+            "judge": settings.GROQ_JUDGE_MODEL,
+        },
         "documents": [
             samples.meta(s) | {"questions": len(load_questions(s))} for s in samples.ORDER
         ],

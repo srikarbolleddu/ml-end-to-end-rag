@@ -31,7 +31,8 @@ from app.rag.types import Chunk, Document, Trace
 # seconds so a request stays well under API Gateway's 29 s limit. Unfinished work continues on
 # the next request (whatever was done is cached).
 LLM_INDEX_BUDGET_SECONDS = 14.0
-QUESTION_BATCH = 30
+QUESTION_BATCH = 12
+QUESTIONS_PER_CHUNK = 3
 SUMMARY_BATCH = 12
 
 
@@ -156,16 +157,18 @@ class Corpus:
             self._index("children", children, f"vectors/{self.embedder.spec.key}/children.npy")
         return self._indexes["children"]
 
-    def question_index(self, llm: LLM, trace: Trace) -> Index:
-        """Hypothetical-question indexing: one LLM-written question per chunk, embedded, so a
-        query is matched question-to-question. Chunks without a question yet (budget ran out,
-        or no LLM) are indexed by their own text."""
+    def question_index(self, llm: LLM, trace: Trace) -> Index | None:
+        """Hypothetical-question indexing (multi-vector): up to QUESTIONS_PER_CHUNK LLM-written
+        questions per chunk, each embedded as its own unit pointing back at the chunk
+        (`parent_id`), so a query is matched question-to-question. The chunk text itself stays
+        searchable through the main index; the retriever fuses both. Returns None while no
+        chunk has questions yet (no LLM, or the budget ran out before the first batch)."""
         if "questions" in self._indexes:
             return self._indexes["questions"]
         if stale := self._indexes.pop("questions-partial", None):
             stale.store.close()
-        name = f"llm/questions/{self.chunking}.json"
-        questions: dict[str, str] = json.loads(self.cache.get(name) or b"{}")
+        name = f"llm/questions-multi/{self.chunking}.json"
+        questions: dict[str, list[str]] = json.loads(self.cache.get(name) or b"{}")
         missing = [c for c in self.chunks if str(c.id) not in questions]
         if missing:
             started = time.perf_counter()
@@ -179,11 +182,28 @@ class Corpus:
                     except (LLMUnavailableError, ValueError):
                         break
             self.cache.put(name, json.dumps(questions).encode())
-        texts = [questions.get(str(c.id)) or c.text for c in self.chunks]
+        units = [
+            Chunk(
+                id=c.id * QUESTIONS_PER_CHUNK + j,
+                text=q,
+                start=c.start,
+                end=c.end,
+                page=c.page,
+                section_id=c.section_id,
+                parent_id=c.id,
+            )
+            for c in self.chunks
+            for j, q in enumerate(questions.get(str(c.id), [])[:QUESTIONS_PER_CHUNK])
+        ]
         complete = sum(1 for c in self.chunks if str(c.id) in questions)
         self.stats["questions_indexed"] = f"{complete}/{len(self.chunks)}"
-        key = f"vectors/{self.embedder.spec.key}/questions-{self.chunking}-{_digest(texts)}.npy"
-        index = self._index("questions", self.chunks, key, texts=texts)
+        if not units:
+            return None
+        texts = [u.text for u in units]
+        key = (
+            f"vectors/{self.embedder.spec.key}/questions-multi-{self.chunking}-{_digest(texts)}.npy"
+        )
+        index = self._index("questions", units, key)
         if complete < len(self.chunks):
             del self._indexes["questions"]  # rebuild next time, once more questions exist
             self._indexes["questions-partial"] = index
@@ -244,21 +264,28 @@ def _digest(texts: list[str]) -> str:
     return hashlib.sha256("\x1f".join(texts).encode()).hexdigest()[:12]
 
 
-def _write_questions(llm: LLM, chunks: list[Chunk], trace: Trace) -> dict[str, str]:
+def _write_questions(llm: LLM, chunks: list[Chunk], trace: Trace) -> dict[str, list[str]]:
     excerpts = "\n\n".join(f"<{c.id}>\n{c.text[:700]}" for c in chunks)
     reply = llm.complete(
-        "You index document passages for search. For each passage, write ONE short question "
-        "that the passage answers, in the words a reader would use. Reply with JSON only: "
-        '{"<id>": "question", ...} with every passage id.',
+        "You index document passages for search. For each passage, write "
+        f"{QUESTIONS_PER_CHUNK} short, different questions that the passage answers, each about "
+        "a different fact where possible, in the words a reader would use. Reply with JSON "
+        'only: {"<id>": ["question", ...], ...} with every passage id.',
         excerpts,
         trace,
-        max_tokens=40 * len(chunks),
+        max_tokens=45 * QUESTIONS_PER_CHUNK * len(chunks),
     )
     data = parse_json(reply)
     if not isinstance(data, dict):
         raise ValueError("expected a JSON object")
     wanted = {str(c.id) for c in chunks}
-    return {str(k): str(v)[:300] for k, v in data.items() if str(k) in wanted and str(v).strip()}
+    out: dict[str, list[str]] = {}
+    for key, value in data.items():
+        items = value if isinstance(value, list) else [value]
+        kept = [str(q)[:300] for q in items if str(q).strip()][:QUESTIONS_PER_CHUNK]
+        if str(key) in wanted and kept:
+            out[str(key)] = kept
+    return out
 
 
 def _summarise(llm: LLM, doc: Document, sections: list[Any], trace: Trace) -> dict[str, str]:

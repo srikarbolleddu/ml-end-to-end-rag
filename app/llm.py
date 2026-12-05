@@ -72,6 +72,15 @@ class LLM(Protocol):
     ) -> str: ...
 
 
+def model_for(role: str) -> str:
+    """`answer` -> GROQ_MODEL, `judge` -> GROQ_JUDGE_MODEL, anything else -> GROQ_FAST_MODEL."""
+    if role == "answer":
+        return settings.GROQ_MODEL
+    if role == "judge":
+        return settings.GROQ_JUDGE_MODEL
+    return settings.GROQ_FAST_MODEL
+
+
 @lru_cache(maxsize=1)
 def api_key() -> str | None:
     if key := os.environ.get("GROQ_API_KEY"):
@@ -101,7 +110,7 @@ class GroqLLM:
     def complete(
         self, system: str, user: str, trace: Trace, max_tokens: int = 700, role: str = "utility"
     ) -> str:
-        """`role="answer"` uses GROQ_MODEL; everything else uses GROQ_FAST_MODEL."""
+        """The model depends on `role`: see `model_for`."""
         key = api_key()
         if not key:
             raise LLMUnavailableError("no API key configured")
@@ -109,7 +118,7 @@ class GroqLLM:
             raise LLMUnavailableError("daily LLM cap reached")
         with self._lock:  # one call at a time per instance keeps us inside free-tier rate limits
             try:
-                model = settings.GROQ_MODEL if role == "answer" else settings.GROQ_FAST_MODEL
+                model = model_for(role)
                 payload: dict[str, Any] = {
                     "model": model,
                     "messages": [

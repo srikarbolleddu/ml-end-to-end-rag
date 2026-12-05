@@ -10,8 +10,8 @@ how high it ranked, and (with an LLM judge) whether the answer stuck to it.
   (standalone, from `web/`), also embedded in the
   [case study on srikarbolleddu.com](https://srikarbolleddu.com/projects/end-to-end-rag)
 - **Stack:** FastAPI · ONNX Runtime (bge-small, all-MiniLM, ms-marco cross-encoder) · NumPy, FAISS,
-  USearch, LanceDB, Qdrant · BM25 · Groq (gpt-oss-20b for answers, Llama 3.1 8B for query rewriting
-  and judging) · AWS Lambda (container) · API Gateway · S3 · React (`RagLabDemo` from
+  USearch, LanceDB, Qdrant · BM25 · Groq (gpt-oss-20b for answers and query rewriting, gpt-oss-120b as
+  the judge) · AWS Lambda (container) · API Gateway · S3 · React (`RagLabDemo` from
   [ml-demo-kit](https://github.com/srikarbolleddu/ml-demo-kit))
 
 The techniques follow Superteams' article
@@ -72,7 +72,7 @@ located in the text.
 | Hybrid | BM25 keywords + vectors, merged with reciprocal rank fusion | 0 |
 | Two-stage rerank | 20 vector candidates re-scored by a cross-encoder | 0 |
 | HyDE | Search with the embedding of LLM-drafted answers ([Gao et al., 2023](https://aclanthology.org/2023.acl-long.99/)) | 1 |
-| Hypothetical questions | Index each chunk by an LLM-written question it answers | at indexing |
+| Hypothetical questions | Also index each chunk by 3 LLM-written questions it answers; fuse question matches with chunk matches (multi-vector) | at indexing |
 | Sentence window | Search single sentences, return each with ±2 neighbours | 0 |
 | Parent document | Search small chunks; swap in the larger parent when 2+ children agree | 0 |
 | Hierarchical | Find sections by LLM summaries, then search chunks inside them | at indexing |

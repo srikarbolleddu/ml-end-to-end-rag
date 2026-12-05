@@ -71,7 +71,9 @@ class FakeLLM:
                     },
                 ]
             )
-        if "index document passages" in s or "summarise each" in s:
+        if "index document passages" in s:
+            return json.dumps({i: [f"what about passage {i}?", f"why passage {i}?"] for i in ids})
+        if "summarise each" in s:
             return json.dumps({i: f"what about passage {i}?" for i in ids})
         if "hypothetical" in s or "three different short passages" in s:
             return '["Kerosene replaced whale oil in 1860.", "The lamp fuel changed."]'
