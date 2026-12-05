@@ -220,11 +220,20 @@ class Bench:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--fast", action="store_true", help="don't replay recorded LLM latency")
+    parser.add_argument(
+        "--no-llm",
+        action="store_true",
+        help="only the RAG types and experiments that need no LLM (no Groq key required)",
+    )
     args = parser.parse_args()
     llm = CachedLLM(replay_latency=not args.fast)
-    if not llm.available():
-        print("No Groq key: set GROQ_API_KEY in the environment or .env.", file=sys.stderr)
+    if not args.no_llm and not llm.available():
+        print(
+            "No Groq key: set GROQ_API_KEY in the environment or .env, or use --no-llm.",
+            file=sys.stderr,
+        )
         return 1
+    types = [t for t in RAG_TYPES if not (args.no_llm and RAG_TYPES[t].uses_llm)]
 
     # Index the samples completely (the per-request time budget is for the live API).
     corpus_module.LLM_INDEX_BUDGET_SECONDS = float("inf")
@@ -232,7 +241,7 @@ def main() -> int:
     report: dict[str, Any] = {}
     try:
         # 1. Every RAG type, retrieval only, default chunking/embedder/database.
-        for rag_type in RAG_TYPES:
+        for rag_type in types:
             bench.run("rag_types", RagConfig(rag_type=rag_type), generate=False)
         # 2. Chunking strategies x the retrieval-only types.
         for chunking in CHUNKING:
@@ -250,6 +259,8 @@ def main() -> int:
                     )
         # 4. Vector databases.
         report["vector_dbs"] = bench.vector_dbs()
+        if args.no_llm:
+            raise PausedError("--no-llm: answer-quality runs skipped")
         # 5. Answer quality per RAG type (answers + judge), on a subset of questions.
         for rag_type in RAG_TYPES:
             bench.run(
@@ -271,6 +282,7 @@ def main() -> int:
 
     report |= {
         "complete": complete,
+        "llm_runs": not args.no_llm,
         "models": {"answers": settings.GROQ_MODEL, "utility_and_judge": settings.GROQ_FAST_MODEL},
         "documents": [
             samples.meta(s) | {"questions": len(load_questions(s))} for s in samples.ORDER

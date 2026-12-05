@@ -65,6 +65,7 @@ ignore = ["B008"]
 "training/*" = ["T201"]
 "scripts/*" = ["T201"]
 "tests/*" = ["E501"]
+"training/report.py" = ["E501"]  # Markdown table templates
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
