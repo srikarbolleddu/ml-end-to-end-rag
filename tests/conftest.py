@@ -34,11 +34,13 @@ class FakeLLM:
 
     def __init__(self) -> None:
         self.calls = 0
+        self.roles: list[str] = []
 
     def available(self) -> bool:
         return True
 
-    def complete(self, system, user, trace, max_tokens=700):  # noqa: ANN001, ANN201, ARG002
+    def complete(self, system, user, trace, max_tokens=700, role="utility"):  # noqa: ANN001, ANN201, ARG002
+        self.roles.append(role)
         self.calls += 1
         trace.llm_calls += 1
         trace.llm_tokens += 100
@@ -107,6 +109,7 @@ def _isolated(monkeypatch, tmp_path):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     llm.api_key.cache_clear()
     monkeypatch.setattr(settings, "GROQ_API_KEY_PARAMETER", "")
+    monkeypatch.setattr(settings, "GROQ_API_KEY", None)
     monkeypatch.setattr(settings, "MIN_CHARS", 200)
     monkeypatch.setattr("app.storage._store", DocStore(LocalBackend(tmp_path / "store")))
     llm.llm_cap.reset()

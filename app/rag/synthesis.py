@@ -40,7 +40,11 @@ def answer(question: str, hits: list[Hit], strategy: str, llm: LLM, trace: Trace
         return _tree(question, hits, llm, trace)
     with trace.step("LLM: answer (stuff)"):
         return llm.complete(
-            ANSWER_RULES, f"Excerpts:\n\n{_numbered(hits)}\n\nQuestion: {question}", trace, 400
+            ANSWER_RULES,
+            f"Excerpts:\n\n{_numbered(hits)}\n\nQuestion: {question}",
+            trace,
+            400,
+            role="answer",
         )
 
 
@@ -51,7 +55,11 @@ def _refine(question: str, hits: list[Hit], llm: LLM, trace: Trace) -> str:
         with trace.step(f"LLM: refine with excerpt {i + 1}"):
             if not draft:
                 draft = llm.complete(
-                    ANSWER_RULES, f"Excerpts:\n\n{excerpt}\n\nQuestion: {question}", trace, 400
+                    ANSWER_RULES,
+                    f"Excerpts:\n\n{excerpt}\n\nQuestion: {question}",
+                    trace,
+                    400,
+                    role="answer",
                 )
             else:
                 draft = llm.complete(
@@ -61,6 +69,7 @@ def _refine(question: str, hits: list[Hit], llm: LLM, trace: Trace) -> str:
                     f"Question: {question}",
                     trace,
                     400,
+                    role="answer",
                 )
     return draft
 
@@ -76,6 +85,7 @@ def _tree(question: str, hits: list[Hit], llm: LLM, trace: Trace) -> str:
                     f"Excerpts:\n\n{_numbered(pair, offset=i)}\n\nQuestion: {question}",
                     trace,
                     300,
+                    role="answer",
                 )
             )
     if len(partials) == 1:
@@ -89,4 +99,5 @@ def _tree(question: str, hits: list[Hit], llm: LLM, trace: Trace) -> str:
             + f"\n\nQuestion: {question}",
             trace,
             400,
+            role="answer",
         )

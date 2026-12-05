@@ -1,3 +1,4 @@
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -38,7 +39,12 @@ class Settings(BaseSettings):
     TESTSET_SIZE: int = 10
 
     # --- LLM on Groq. The key is read from this SSM SecureString parameter (see infra/README.md).
+    # Answers use the stronger model; query rewriting, indexing, test sets and the judge use the
+    # fast one, which has a much larger free-tier daily token allowance.
     GROQ_MODEL: str = "openai/gpt-oss-20b"
+    GROQ_FAST_MODEL: str = "llama-3.1-8b-instant"
+    # Local development only (from .env); in AWS the key comes from SSM.
+    GROQ_API_KEY: SecretStr | None = None
     GROQ_API_KEY_PARAMETER: str = ""
     LLM_TIMEOUT_SECONDS: float = 12.0
 

@@ -37,3 +37,6 @@ infra/tfplan
 
 # Downloaded and checksum-verified by scripts/fetch_model.py, not committed.
 app/model_artifacts/
+
+# Sample vectors are rebuilt in the image (scripts/warm_samples.py); LLM artifacts are committed.
+data/sample_artifacts/**/*.npy

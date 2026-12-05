@@ -7,9 +7,10 @@ from app.rag.types import Trace
 
 
 class _Response:
-    def __init__(self, status: int, body: dict) -> None:
+    def __init__(self, status: int, body: dict, headers: dict | None = None) -> None:
         self.status_code = status
         self._body = body
+        self.headers = headers or {}
 
     def raise_for_status(self) -> None:
         if self.status_code >= 400:
@@ -45,6 +46,30 @@ def test_success_counts_calls_and_tokens(monkeypatch):
     assert llm.GroqLLM().complete("system", "user", trace) == "hi"
     assert trace.llm_calls == 1 and trace.llm_tokens == 42
     assert llm.GUARD in sent["messages"][0]["content"]
+    assert sent["model"] == settings.GROQ_FAST_MODEL and "reasoning_effort" not in sent
+    llm.GroqLLM().complete("system", "user", trace, role="answer")
+    assert sent["model"] == settings.GROQ_MODEL and sent["reasoning_effort"] == "low"
+
+
+def test_rate_limit_carries_retry_after(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    llm.api_key.cache_clear()
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: _Response(429, {}, {"retry-after": "12"}))
+    with pytest.raises(llm.LLMRateLimitedError) as error:
+        llm.GroqLLM().complete("s", "u", Trace())
+    assert error.value.retry_after == 12
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: _Response(429, {}, {"retry-after": "soon"}))
+    with pytest.raises(llm.LLMRateLimitedError) as error:
+        llm.GroqLLM().complete("s", "u", Trace())
+    assert error.value.retry_after == 30
+
+
+def test_key_from_settings(monkeypatch):
+    from pydantic import SecretStr
+
+    monkeypatch.setattr(settings, "GROQ_API_KEY", SecretStr("from-dotenv"))
+    llm.api_key.cache_clear()
+    assert llm.api_key() == "from-dotenv"
 
 
 @pytest.mark.parametrize(

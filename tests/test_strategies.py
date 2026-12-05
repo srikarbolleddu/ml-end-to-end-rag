@@ -94,8 +94,10 @@ def test_unknown_type(corpus):
 def test_synthesis_strategies(corpus, strategy):
     hits = strategies.retrieve(corpus, "naive", QUESTION, 4, DeadLLM(), Trace())
     trace = Trace()
-    answer = synthesis.answer(QUESTION, hits, strategy, FakeLLM(), trace)
+    fake = FakeLLM()
+    answer = synthesis.answer(QUESTION, hits, strategy, fake, trace)
     assert "1860" in answer
+    assert set(fake.roles) == {"answer"}
     expected = {
         "stuff": 1,
         "refine": len(hits),

@@ -31,6 +31,14 @@ class LLMUnavailableError(RuntimeError):
     """No key, over the daily cap, or the provider failed. Callers degrade gracefully."""
 
 
+class LLMRateLimitedError(LLMUnavailableError):
+    """Groq said 429. `retry_after` is in seconds (the benchmark waits; the API degrades)."""
+
+    def __init__(self, retry_after: float) -> None:
+        super().__init__(f"rate limited for {retry_after:.0f}s")
+        self.retry_after = retry_after
+
+
 class DailyCap:
     """LLM calls per UTC day in this instance. Best effort: the hard limits are API Gateway's
     throttle and Groq's free-tier quota, which refuses (never bills) past its limit."""
@@ -59,13 +67,17 @@ llm_cap = DailyCap()
 
 
 class LLM(Protocol):
-    def complete(self, system: str, user: str, trace: Trace, max_tokens: int = 700) -> str: ...
+    def complete(
+        self, system: str, user: str, trace: Trace, max_tokens: int = 700, role: str = "utility"
+    ) -> str: ...
 
 
 @lru_cache(maxsize=1)
 def api_key() -> str | None:
     if key := os.environ.get("GROQ_API_KEY"):
         return key
+    if settings.GROQ_API_KEY and settings.GROQ_API_KEY.get_secret_value():
+        return settings.GROQ_API_KEY.get_secret_value()
     name = settings.GROQ_API_KEY_PARAMETER
     if not name:
         return None
@@ -86,7 +98,10 @@ class GroqLLM:
     def available(self) -> bool:
         return api_key() is not None
 
-    def complete(self, system: str, user: str, trace: Trace, max_tokens: int = 700) -> str:
+    def complete(
+        self, system: str, user: str, trace: Trace, max_tokens: int = 700, role: str = "utility"
+    ) -> str:
+        """`role="answer"` uses GROQ_MODEL; everything else uses GROQ_FAST_MODEL."""
         key = api_key()
         if not key:
             raise LLMUnavailableError("no API key configured")
@@ -94,22 +109,27 @@ class GroqLLM:
             raise LLMUnavailableError("daily LLM cap reached")
         with self._lock:  # one call at a time per instance keeps us inside free-tier rate limits
             try:
+                model = settings.GROQ_MODEL if role == "answer" else settings.GROQ_FAST_MODEL
+                payload: dict[str, Any] = {
+                    "model": model,
+                    "messages": [
+                        {"role": "system", "content": f"{system}\n\n{GUARD}"},
+                        {"role": "user", "content": user},
+                    ],
+                    "temperature": 0.1,
+                    "max_tokens": max_tokens,
+                }
+                if "gpt-oss" in model:
+                    payload["reasoning_effort"] = "low"
+                    payload["max_tokens"] = max_tokens + 400  # room for its reasoning tokens
                 response = httpx.post(
                     "https://api.groq.com/openai/v1/chat/completions",
                     headers={"Authorization": f"Bearer {key}"},
-                    json={
-                        "model": settings.GROQ_MODEL,
-                        "messages": [
-                            {"role": "system", "content": f"{system}\n\n{GUARD}"},
-                            {"role": "user", "content": user},
-                        ],
-                        "temperature": 0.1,
-                        # Includes the model's (low-effort) reasoning tokens.
-                        "max_tokens": max_tokens + 400,
-                        "reasoning_effort": "low",
-                    },
+                    json=payload,
                     timeout=settings.LLM_TIMEOUT_SECONDS,
                 )
+                if response.status_code == 429:
+                    raise LLMRateLimitedError(_retry_after(response.headers))
                 response.raise_for_status()
                 body = response.json()
                 content = body["choices"][0]["message"]["content"]
@@ -121,6 +141,13 @@ class GroqLLM:
         if not content or not content.strip():
             raise LLMUnavailableError("empty response")
         return content.strip()
+
+
+def _retry_after(headers: Any) -> float:
+    try:
+        return float(headers.get("retry-after", 30))
+    except (TypeError, ValueError):
+        return 30.0
 
 
 _default = GroqLLM()

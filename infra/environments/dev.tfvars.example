@@ -1,0 +1,7 @@
+app_name           = "ml-end-to-end-rag"
+environment        = "dev"
+image_tag          = "bootstrap" # first apply only; the Deploy workflow owns the image after that
+github_environment = "dev"
+
+github_oidc_provider_arn = "arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com"
+github_repo              = "srikarbolleddu/ml-end-to-end-rag"

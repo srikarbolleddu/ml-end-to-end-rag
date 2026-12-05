@@ -178,6 +178,22 @@ class DocStore:
         return len(expired)
 
 
+class DirCache:
+    """ArtifactCache over a plain folder (sample artifacts, the benchmark)."""
+
+    def __init__(self, directory: Path) -> None:
+        self.directory = directory
+
+    def get(self, name: str) -> bytes | None:
+        path = self.directory / name
+        return path.read_bytes() if path.is_file() else None
+
+    def put(self, name: str, data: bytes) -> None:
+        path = self.directory / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+
 class LayeredCache:
     """Read-only bundled artifacts first (sample docs ship pre-embedded in the image), then a
     writable cache for anything computed at runtime."""
